@@ -6,9 +6,8 @@ fn conv_string(comptime T: type, in: []const u8, allocator: Allocator) ![]u8 {
     return try std.mem.Allocator.dupe(allocator, u8, in);
 }
 
-pub fn file_as_strings(filename: []const u8, allocator: Allocator) ![]const []u8 {
-    var buffer: [1024 * 1024]u8 = undefined;
-    return file_as_whatever(filename, allocator, &buffer, []u8, conv_string);
+pub fn file_as_strings(io: std.Io, filename: []const u8, allocator: Allocator) ![]const []u8 {
+    return file_as_whatever(io, filename, allocator, []u8, conv_string);
 }
 
 pub fn read_as_strings(reader: *std.Io.Reader, allocator: Allocator) ![]const []u8 {
@@ -20,21 +19,22 @@ fn conv_number(comptime T: type, in: []const u8, allocator: Allocator) std.fmt.P
     return try std.fmt.parseInt(T, in, 10);
 }
 
-pub fn file_as_numbers(filename: []const u8, allocator: Allocator) ![]const i32 {
-    return file_as_whatever(filename, allocator, i32, conv_number);
+pub fn file_as_numbers(io: std.Io, filename: []const u8, allocator: Allocator) ![]const i32 {
+    return file_as_whatever(io, filename, allocator, i32, conv_number);
 }
 
 // Opens a file, reads it line by line, and converts each line to a T.
 pub fn file_as_whatever(
+    io: std.Io,
     filename: []const u8,
     allocator: Allocator,
-    buffer: []u8,
     comptime T: type,
-    conv_fn: fn (comptime T: type, in: []const u8, allocator: Allocator) anyerror!T,
+    comptime conv_fn: fn (comptime T: type, in: []const u8, allocator: Allocator) anyerror!T,
 ) ![]T {
-    const file = try std.fs.cwd().openFile(filename, .{});
-    defer file.close();
-    var readwrap = file.reader(buffer);
+    var buffer: [1024 * 1024]u8 = undefined;
+    const file = try std.Io.Dir.cwd().openFile(io, filename, .{});
+    defer file.close(io);
+    var readwrap = file.reader(io, &buffer);
     const reader = &readwrap.interface;
 
     return read_as_whatever(reader, allocator, T, conv_fn);
@@ -46,7 +46,7 @@ pub fn read_as_whatever(
     comptime T: type,
     comptime conv_fn: fn (comptime T: type, in: []const u8, allocator: Allocator) anyerror!T,
 ) ![]T {
-    var list = std.ArrayList(T){};
+    var list: std.ArrayList(T) = .empty;
 
     while (reader.takeDelimiterExclusive('\n')) |line| {
         const element = try conv_fn(T, line, allocator);
@@ -71,7 +71,7 @@ pub fn read_as_whatever(
 // Splits a string into lines. Useful for the test inputs.
 pub fn raw_as_strings(in: []const u8, allocator: Allocator) ![]const []const u8 {
     var it = std.mem.splitScalar(u8, in, '\n');
-    var list = std.ArrayList([]const u8){};
+    var list: std.ArrayList([]const u8) = .empty;
     while (it.next()) |line| {
         try list.append(allocator, line);
     }
@@ -80,7 +80,7 @@ pub fn raw_as_strings(in: []const u8, allocator: Allocator) ![]const []const u8 
 
 pub fn line_as_numbers(comptime T: type, line: []const u8, allocator: std.mem.Allocator) ![]const T {
     var it = std.mem.splitScalar(u8, line, ' ');
-    var list = std.ArrayList(T){};
+    var list: std.ArrayList(T) = .empty;
     while (it.next()) |number| {
         const element = try std.fmt.parseInt(T, number, 10);
         try list.append(allocator, element);
@@ -89,15 +89,15 @@ pub fn line_as_numbers(comptime T: type, line: []const u8, allocator: std.mem.Al
 }
 
 pub fn str_repeat(src: []const u8, copies: usize, allocator: std.mem.Allocator) ![]const u8 {
-    var list = std.ArrayList(u8){};
-    for (copies) |_| {
+    var list: std.ArrayList(u8) = .empty;
+    for (0..copies) |_| {
         try list.appendSlice(allocator, src);
     }
     return try list.toOwnedSlice(allocator);
 }
 
 pub fn str_splice(src: []const u8, split_point: usize, insert: []const u8, allocator: std.mem.Allocator) ![]const u8 {
-    var list = std.ArrayList(u8){};
+    var list: std.ArrayList(u8) = .empty;
     try list.appendSlice(allocator, src[0..split_point]);
     try list.appendSlice(allocator, insert);
     try list.appendSlice(allocator, src[split_point..]);
@@ -105,7 +105,7 @@ pub fn str_splice(src: []const u8, split_point: usize, insert: []const u8, alloc
 }
 
 pub fn col_as_str(input: []const []const u8, col: usize, allocator: std.mem.Allocator) ![]const u8 {
-    var list = std.ArrayList(u8){};
+    var list: std.ArrayList(u8) = .empty;
     for (input) |line| {
         try list.append(allocator, line[col]);
     }
@@ -113,7 +113,7 @@ pub fn col_as_str(input: []const []const u8, col: usize, allocator: std.mem.Allo
 }
 
 pub fn strings_to_mut(in: []const []const u8, allocator: std.mem.Allocator) ![]const []u8 {
-    var list = std.ArrayList([]u8){};
+    var list: std.ArrayList([]u8) = .empty;
     for (in) |line| {
         try list.append(allocator, try std.mem.Allocator.dupe(allocator, u8, line));
     }

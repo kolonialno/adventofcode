@@ -126,13 +126,13 @@ pub fn run(input: []const []u8, allocator: std.mem.Allocator) !void {
     std.debug.print("Part 2: {d}\n", .{part2});
 }
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
     const allocator = std.heap.page_allocator;
-    const input = try util.file_as_strings("inputs/day04.txt", allocator);
+    const input = try util.file_as_strings(init.io, "inputs/day04.txt", allocator);
     try run(input, allocator);
 }
 
-test "day02" {
+test "day" {
     const raw =
         \\..@@.@@@@.
         \\@@@.@.@.@@

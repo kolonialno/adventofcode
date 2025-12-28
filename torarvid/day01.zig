@@ -53,14 +53,14 @@ pub fn run(input: []const []const u8, allocator: Allocator) !void {
     allocator.free(input);
 }
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
     const allocator = std.heap.page_allocator;
-    const input = try util.file_as_strings("inputs/day01.txt", allocator);
+    const input = try util.file_as_strings(init.io, "inputs/day01.txt", allocator);
 
     try run(input, allocator);
 }
 
-test "day01" {
+test "day" {
     const allocator = std.testing.allocator;
     const raw =
         \\L68

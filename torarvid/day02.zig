@@ -94,7 +94,7 @@ pub fn part2(ranges: std.ArrayList(Range)) !void {
 
 pub fn run(input: []const []const u8, allocator: Allocator) !void {
     var iter = std.mem.splitAny(u8, input[0], ",");
-    var ranges = std.ArrayList(Range){};
+    var ranges: std.ArrayList(Range) = .empty;
     while (iter.next()) |part| {
         try ranges.append(allocator, Range.init(part));
     }
@@ -107,13 +107,13 @@ pub fn run(input: []const []const u8, allocator: Allocator) !void {
     allocator.free(input);
 }
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
     const allocator = std.heap.page_allocator;
-    const input = try util.file_as_strings("inputs/day02.txt", allocator);
+    const input = try util.file_as_strings(init.io, "inputs/day02.txt", allocator);
     try run(input, allocator);
 }
 
-test "day02" {
+test "day" {
     const raw =
         \\11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124
     ;

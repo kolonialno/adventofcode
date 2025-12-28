@@ -10,7 +10,7 @@ pub fn highest_digit(bank: []const u8, offset: usize, count: usize) Item {
     for (0..9) |i| {
         const needle: []const u8 = &[1]u8{@intCast('9' - i)};
         const haystack = bank[offset .. bank.len - count + 1];
-        if (std.mem.indexOf(u8, haystack, needle)) |index| {
+        if (std.mem.find(u8, haystack, needle)) |index| {
             return .{ .index = index, .digit = @intCast(9 - i) };
         }
     }
@@ -50,13 +50,13 @@ pub fn run(input: []const []const u8, allocator: std.mem.Allocator) !void {
     allocator.free(input);
 }
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
     const allocator = std.heap.page_allocator;
-    const input = try util.file_as_strings("inputs/day03.txt", allocator);
+    const input = try util.file_as_strings(init.io, "inputs/day03.txt", allocator);
     try run(input, allocator);
 }
 
-test "day02" {
+test "day" {
     const raw =
         \\987654321111111
         \\811111111111119
