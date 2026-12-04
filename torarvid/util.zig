@@ -20,3 +20,16 @@ pub fn read_as(
 
     return list.toOwnedSlice(allocator);
 }
+
+pub fn run(io: std.Io, allocator: std.mem.Allocator, day: u4, task: anytype) !void {
+    var pathbuf: [20]u8 = undefined;
+    const path = try std.mem.print(&pathbuf, "inputs/day{d:0>2}.txt", .{day});
+    const file = try std.Io.Dir.cwd().openFile(io, path, .{});
+    defer file.close(io);
+
+    var buffer: [1024 * 1024]u8 = undefined;
+    var reader = file.reader(io, &buffer);
+
+    const result = try task(&reader.interface, allocator);
+    std.debug.print("Part 1: {any}\nPart 2: {any}\n", result);
+}

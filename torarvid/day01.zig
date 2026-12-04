@@ -56,19 +56,8 @@ pub fn day01(reader: *std.Io.Reader, allocator: std.mem.Allocator) !struct { u32
     return .{ sum, sum2 };
 }
 
-fn run(io: std.Io, allocator: std.mem.Allocator) !void {
-    const file = try std.Io.Dir.cwd().openFile(io, "inputs/day01.txt", .{});
-    defer file.close(io);
-
-    var buffer: [1024 * 1024]u8 = undefined;
-    var reader = file.reader(io, &buffer);
-
-    const result = try day01(&reader.interface, allocator);
-    std.debug.print("Part 1: {d}\nPart 2: {d}\n", result);
-}
-
 pub fn main(init: std.process.Init) !void {
-    try run(init.io, init.gpa);
+    try util.run(init.io, init.gpa, 1, day01);
 }
 
 test "day01" {
@@ -98,8 +87,4 @@ test "day01" {
     var reader = std.Io.Reader.fixed(raw);
     const result = try day01(&reader, std.testing.allocator);
     try std.testing.expectEqual(.{ 186276, 193050 }, result);
-}
-
-test "day01_2" {
-    try run(std.testing.io, std.testing.allocator);
 }
