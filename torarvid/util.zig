@@ -4,6 +4,10 @@ pub fn conv_number(comptime T: type, in: []const u8) anyerror!T {
     return try std.fmt.parseInt(T, in, 10);
 }
 
+pub fn conv_noop(comptime T: type, in: []const u8) anyerror!T {
+    return in;
+}
+
 pub fn read_as(
     comptime T: type,
     reader: *std.Io.Reader,
