@@ -37,3 +37,15 @@ pub fn run(io: std.Io, allocator: std.mem.Allocator, day: u4, task: anytype) !vo
     const result = try task(&reader.interface, allocator);
     std.debug.print("Part 1: {any}\nPart 2: {any}\n", result);
 }
+
+pub fn test_line(line: []const u8, expected: anytype, task: anytype) !void {
+    var reader = std.Io.Reader.fixed(line);
+    const result = try task(&reader, std.testing.allocator);
+    try std.testing.expectEqual(expected, result);
+}
+
+pub fn test_input(input: [][]const u8, expected: anytype, task: anytype) !void {
+    var reader = std.Io.Reader.fixed(input);
+    const result = try task(&reader, std.testing.allocator);
+    try std.testing.expectEqual(expected, result);
+}

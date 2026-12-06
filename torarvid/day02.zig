@@ -40,19 +40,13 @@ pub fn main(init: std.process.Init) !void {
     try util.run(init.io, init.gpa, 2, task);
 }
 
-fn test_fn(prog: []const u8, expected: anytype) !void {
-    var reader = std.Io.Reader.fixed(prog);
-    const result = try task(&reader, std.testing.allocator);
-    try std.testing.expectEqual(expected, result);
-}
-
 test "day02" {
-    try test_fn("obbvb", .{ 16, 25 });
-    try test_fn("roygbv", .{ 11, 31 });
-    try test_fn("vbgyor", .{ 30, 31 });
-    try test_fn("vvvvvv", .{ 35, 35 });
-    try test_fn("rybryb", .{ 16, 32 });
-    try test_fn("vrvbvg", .{ 21, 33 });
-    try test_fn("groovyyoyo", .{ 37, 55 });
-    try test_fn("roygbvroygbvroygbv", .{ 23, 103 });
+    try util.test_line("obbvb", .{ 16, 25 }, task);
+    try util.test_line("roygbv", .{ 11, 31 }, task);
+    try util.test_line("vbgyor", .{ 30, 31 }, task);
+    try util.test_line("vvvvvv", .{ 35, 35 }, task);
+    try util.test_line("rybryb", .{ 16, 32 }, task);
+    try util.test_line("vrvbvg", .{ 21, 33 }, task);
+    try util.test_line("groovyyoyo", .{ 37, 55 }, task);
+    try util.test_line("roygbvroygbvroygbv", .{ 23, 103 }, task);
 }
